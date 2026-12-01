@@ -1,7 +1,42 @@
-//////////////////////////////////////////////////////////////////////
-// Created by SmartDesign Tue Nov  4 14:40:21 2025
-// Version: 2025.1 2025.1.0.14
-//////////////////////////////////////////////////////////////////////
+//=================================================================================================
+//-- File Name                           : MAC_Hololink.v
+
+//-- Targeted device                     : PolarFire
+//-- Description                         : An intelligent system that configures camera sensors, 
+//--					   Captures and processes their data, and transmits 
+//--					   the results through an Ethernet interface.
+//--
+//=================================================================================================
+//-- Copyright 2025-2026 Microchip Technology Inc. and its subsidiaries
+//--
+//-- Subject to your compliance with the terms and conditions of the license agreement accompanying
+//-- this RTL, you may use this Microchip RTL and any derivatives exclusively with Microchip
+//-- products. You are responsible for complying with third party license terms applicable to your
+//-- use of third party RTL (including open source RTL) that may accompany this Microchip RTL.
+//--
+//-- Redistribution and use in source and binary forms, with or without
+//-- modification, are permitted provided that the following conditions
+//-- are met:
+//-- 1. Redistributions of source code must retain the above copyright
+//--    notice, this list of conditions and the following disclaimer.
+//-- 2. Redistributions in binary form must reproduce the above copyright
+//--    notice, this list of conditions and the following disclaimer in the
+//--    documentation and/or other materials provided with the distribution.
+//-- 3. Neither the name of Microchip Technology Inc. nor the names of its
+//--    contributors may be used to endorse or promote products derived from
+//--    this software without specific prior written permission.
+//--
+//-- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS”
+//-- AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+//-- IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+//-- DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+//-- FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+//-- DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+//-- SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+//-- CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+//-- OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+//-- OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+//=================================================================================================
 
 `timescale 1ns / 100ps
 
@@ -29,6 +64,16 @@ module MAC_Hololink(
     SIF_TARGET_1_i_sif_axis_tlast_1,
     SIF_TARGET_1_i_sif_axis_tuser_1,
     SIF_TARGET_1_i_sif_axis_tvalid_1,
+    SIF_TARGET_2_i_sif_axis_tdata_2,
+    SIF_TARGET_2_i_sif_axis_tkeep_2,
+    SIF_TARGET_2_i_sif_axis_tlast_2,
+    SIF_TARGET_2_i_sif_axis_tuser_2,
+    SIF_TARGET_2_i_sif_axis_tvalid_2,
+    SIF_TARGET_3_i_sif_axis_tdata_3,
+    SIF_TARGET_3_i_sif_axis_tkeep_3,
+    SIF_TARGET_3_i_sif_axis_tlast_3,
+    SIF_TARGET_3_i_sif_axis_tuser_3,
+    SIF_TARGET_3_i_sif_axis_tvalid_3,
     i_sif_clk,
     // Outputs
     CAM1_EN,
@@ -46,12 +91,18 @@ module MAC_Hololink(
     PLL_LOCK_0,
     SIF_TARGET_0_o_sif_axis_tready_0,
     SIF_TARGET_1_o_sif_axis_tready_1,
+    SIF_TARGET_2_o_sif_axis_tready_2,
+    SIF_TARGET_3_o_sif_axis_tready_3,
     pps_stretch_o,
     // Inouts
     CAM1_SCL,
     CAM1_SDA,
     CAM2_SCL,
     CAM2_SDA,
+    CAM3_SCL,
+    CAM3_SDA,
+    CAM4_SCL,
+    CAM4_SDA,
     CLK,
     EEPROM_SCL,
     EEPROM_SDA,
@@ -83,6 +134,16 @@ input  [7:0]  SIF_TARGET_1_i_sif_axis_tkeep_1;
 input         SIF_TARGET_1_i_sif_axis_tlast_1;
 input  [1:0]  SIF_TARGET_1_i_sif_axis_tuser_1;
 input         SIF_TARGET_1_i_sif_axis_tvalid_1;
+input  [63:0] SIF_TARGET_2_i_sif_axis_tdata_2;
+input  [7:0]  SIF_TARGET_2_i_sif_axis_tkeep_2;
+input         SIF_TARGET_2_i_sif_axis_tlast_2;
+input  [1:0]  SIF_TARGET_2_i_sif_axis_tuser_2;
+input         SIF_TARGET_2_i_sif_axis_tvalid_2;
+input  [63:0] SIF_TARGET_3_i_sif_axis_tdata_3;
+input  [7:0]  SIF_TARGET_3_i_sif_axis_tkeep_3;
+input         SIF_TARGET_3_i_sif_axis_tlast_3;
+input  [1:0]  SIF_TARGET_3_i_sif_axis_tuser_3;
+input         SIF_TARGET_3_i_sif_axis_tvalid_3;
 input         i_sif_clk;
 //--------------------------------------------------------------------
 // Output
@@ -102,6 +163,8 @@ output        OUT3_FABCLK_0;
 output        PLL_LOCK_0;
 output        SIF_TARGET_0_o_sif_axis_tready_0;
 output        SIF_TARGET_1_o_sif_axis_tready_1;
+output        SIF_TARGET_2_o_sif_axis_tready_2;
+output        SIF_TARGET_3_o_sif_axis_tready_3;
 output        pps_stretch_o;
 //--------------------------------------------------------------------
 // Inout
@@ -110,6 +173,10 @@ inout         CAM1_SCL;
 inout         CAM1_SDA;
 inout         CAM2_SCL;
 inout         CAM2_SDA;
+inout         CAM3_SCL;
+inout         CAM3_SDA;
+inout         CAM4_SCL;
+inout         CAM4_SDA;
 inout         CLK;
 inout         EEPROM_SCL;
 inout         EEPROM_SDA;
@@ -127,6 +194,10 @@ wire          CAM1_SDA;
 wire          CAM2_SCL;
 wire          CAM2_SDA;
 wire          CAM2_TRNG_RSTN_net_0;
+wire          CAM3_SCL;
+wire          CAM3_SDA;
+wire          CAM4_SCL;
+wire          CAM4_SDA;
 wire          CLK;
 wire   [31:0] CoreAPB3_C1_0_APBmslave1_PADDR;
 wire          CoreAPB3_C1_0_APBmslave1_PENABLE;
@@ -210,6 +281,18 @@ wire          SIF_TARGET_1_i_sif_axis_tlast_1;
 wire          SIF_TARGET_1_TREADY;
 wire   [1:0]  SIF_TARGET_1_i_sif_axis_tuser_1;
 wire          SIF_TARGET_1_i_sif_axis_tvalid_1;
+wire   [63:0] SIF_TARGET_2_i_sif_axis_tdata_2;
+wire   [7:0]  SIF_TARGET_2_i_sif_axis_tkeep_2;
+wire          SIF_TARGET_2_i_sif_axis_tlast_2;
+wire          SIF_TARGET_2_TREADY;
+wire   [1:0]  SIF_TARGET_2_i_sif_axis_tuser_2;
+wire          SIF_TARGET_2_i_sif_axis_tvalid_2;
+wire   [63:0] SIF_TARGET_3_i_sif_axis_tdata_3;
+wire   [7:0]  SIF_TARGET_3_i_sif_axis_tkeep_3;
+wire          SIF_TARGET_3_i_sif_axis_tlast_3;
+wire          SIF_TARGET_3_TREADY;
+wire   [1:0]  SIF_TARGET_3_i_sif_axis_tuser_3;
+wire          SIF_TARGET_3_i_sif_axis_tvalid_3;
 wire          SS;
 wire          CAM2_TRNG_RSTN_net_1;
 wire          CAM2_TRNG_RSTN_net_2;
@@ -222,11 +305,13 @@ wire          LANE0_TXD_P_0_net_1;
 wire          LANE0_TXD_P_net_1;
 wire          pps_stretch_o_net_1;
 wire          OUT2_FABCLK_0_0_net_0;
-wire          SIF_TARGET_0_TREADY_net_0;
-wire          SIF_TARGET_1_TREADY_net_0;
 wire          pps_stretch_o_net_2;
 wire          OUT3_FABCLK_0_net_1;
 wire          PLL_LOCK_0_net_1;
+wire          SIF_TARGET_0_TREADY_net_0;
+wire          SIF_TARGET_1_TREADY_net_0;
+wire          SIF_TARGET_2_TREADY_net_0;
+wire          SIF_TARGET_3_TREADY_net_0;
 //--------------------------------------------------------------------
 // TiedOff Nets
 //--------------------------------------------------------------------
@@ -289,16 +374,20 @@ assign pps_stretch_o_net_1              = pps_stretch_o_net_0;
 assign LED1                             = pps_stretch_o_net_1;
 assign OUT2_FABCLK_0_0_net_0            = OUT2_FABCLK_0_0;
 assign OUT2_FABCLK_0                    = OUT2_FABCLK_0_0_net_0;
-assign SIF_TARGET_0_TREADY_net_0        = SIF_TARGET_0_TREADY;
-assign SIF_TARGET_0_o_sif_axis_tready_0 = SIF_TARGET_0_TREADY_net_0;
-assign SIF_TARGET_1_TREADY_net_0        = SIF_TARGET_1_TREADY;
-assign SIF_TARGET_1_o_sif_axis_tready_1 = SIF_TARGET_1_TREADY_net_0;
 assign pps_stretch_o_net_2              = pps_stretch_o_net_0;
 assign pps_stretch_o                    = pps_stretch_o_net_2;
 assign OUT3_FABCLK_0_net_1              = OUT3_FABCLK_0_net_0;
 assign OUT3_FABCLK_0                    = OUT3_FABCLK_0_net_1;
 assign PLL_LOCK_0_net_1                 = PLL_LOCK_0_net_0;
 assign PLL_LOCK_0                       = PLL_LOCK_0_net_1;
+assign SIF_TARGET_0_TREADY_net_0        = SIF_TARGET_0_TREADY;
+assign SIF_TARGET_0_o_sif_axis_tready_0 = SIF_TARGET_0_TREADY_net_0;
+assign SIF_TARGET_1_TREADY_net_0        = SIF_TARGET_1_TREADY;
+assign SIF_TARGET_1_o_sif_axis_tready_1 = SIF_TARGET_1_TREADY_net_0;
+assign SIF_TARGET_2_TREADY_net_0        = SIF_TARGET_2_TREADY;
+assign SIF_TARGET_2_o_sif_axis_tready_2 = SIF_TARGET_2_TREADY_net_0;
+assign SIF_TARGET_3_TREADY_net_0        = SIF_TARGET_3_TREADY;
+assign SIF_TARGET_3_o_sif_axis_tready_3 = SIF_TARGET_3_TREADY_net_0;
 //--------------------------------------------------------------------
 // Bus Interface Nets Assignments - Unequal Pin Widths
 //--------------------------------------------------------------------
@@ -401,63 +490,75 @@ CORERESET_PF_C1 CORERESET_PF_C1_0(
 //--------HoloLink_SD
 HoloLink_SD HoloLink_SD_0(
         // Inputs
-        .APB_INITIATOR_i_apb_pready          ( HoloLink_SD_0_APB_INITIATOR_PREADY ),
-        .APB_INITIATOR_i_apb_pserr           ( HoloLink_SD_0_APB_INITIATOR_PSLVERR ),
         .DI                                  ( DI ),
         .FLASH                               ( FLASH ),
-        .HIF_INITIATOR_0_i_hif_axis_tready_0 ( HoloLink_SD_0_HIF_INITIATOR_0_TREADY ),
-        .HIF_INITIATOR_1_i_hif_axis_tready_1 ( HoloLink_SD_0_HIF_INITIATOR_1_TREADY ),
-        .HIF_TARGET_0_i_hif_axis_tlast_0     ( MAC_BaseR_0_AXI4S_INITR_TLAST ),
-        .HIF_TARGET_0_i_hif_axis_tvalid_0    ( MAC_BaseR_0_AXI4S_INITR_TVALID ),
-        .HIF_TARGET_1_i_hif_axis_tlast_1     ( MAC_BaseR_1_AXI4S_INITR_TLAST ),
-        .HIF_TARGET_1_i_hif_axis_tvalid_1    ( MAC_BaseR_1_AXI4S_INITR_TVALID ),
         .IFACE                               ( IFACE ),
-        .SIF_TARGET_0_i_sif_axis_tlast_0     ( SIF_TARGET_0_i_sif_axis_tlast_0 ),
-        .SIF_TARGET_0_i_sif_axis_tvalid_0    ( SIF_TARGET_0_i_sif_axis_tvalid_0 ),
-        .SIF_TARGET_1_i_sif_axis_tlast_1     ( SIF_TARGET_1_i_sif_axis_tlast_1 ),
-        .SIF_TARGET_1_i_sif_axis_tvalid_1    ( SIF_TARGET_1_i_sif_axis_tvalid_1 ),
         .i_apb_clk                           ( PF_CCC_C1_0_OUT1_FABCLK_0 ),
         .i_hif_clk                           ( OUT2_FABCLK_0_0 ),
         .i_ptp_clk                           ( PF_CCC_C1_0_OUT2_FABCLK_0 ),
         .i_sif_clk                           ( i_sif_clk ),
         .i_sys_rst                           ( i_sys_rst_IN_POST_INV0_0 ),
-        .APB_INITIATOR_i_apb_prdata          ( HoloLink_SD_0_APB_INITIATOR_PRDATA ),
+        .HIF_INITIATOR_0_i_hif_axis_tready_0 ( HoloLink_SD_0_HIF_INITIATOR_0_TREADY ),
+        .HIF_TARGET_0_i_hif_axis_tvalid_0    ( MAC_BaseR_0_AXI4S_INITR_TVALID ),
         .HIF_TARGET_0_i_hif_axis_tdata_0     ( MAC_BaseR_0_AXI4S_INITR_TDATA ),
         .HIF_TARGET_0_i_hif_axis_tkeep_0     ( MAC_BaseR_0_AXI4S_INITR_TKEEP ),
+        .HIF_TARGET_0_i_hif_axis_tlast_0     ( MAC_BaseR_0_AXI4S_INITR_TLAST ),
         .HIF_TARGET_0_i_hif_axis_tuser_0     ( MAC_BaseR_0_AXI4S_INITR_TUSER_0 ),
+        .SIF_TARGET_0_i_sif_axis_tvalid_0    ( SIF_TARGET_0_i_sif_axis_tvalid_0 ),
+        .SIF_TARGET_0_i_sif_axis_tdata_0     ( SIF_TARGET_0_i_sif_axis_tdata_0 ),
+        .SIF_TARGET_0_i_sif_axis_tlast_0     ( SIF_TARGET_0_i_sif_axis_tlast_0 ),
+        .SIF_TARGET_0_i_sif_axis_tuser_0     ( SIF_TARGET_0_i_sif_axis_tuser_0 ),
+        .SIF_TARGET_0_i_sif_axis_tkeep_0     ( SIF_TARGET_0_i_sif_axis_tkeep_0 ),
+        .HIF_INITIATOR_1_i_hif_axis_tready_1 ( HoloLink_SD_0_HIF_INITIATOR_1_TREADY ),
+        .HIF_TARGET_1_i_hif_axis_tvalid_1    ( MAC_BaseR_1_AXI4S_INITR_TVALID ),
         .HIF_TARGET_1_i_hif_axis_tdata_1     ( MAC_BaseR_1_AXI4S_INITR_TDATA ),
         .HIF_TARGET_1_i_hif_axis_tkeep_1     ( MAC_BaseR_1_AXI4S_INITR_TKEEP ),
+        .HIF_TARGET_1_i_hif_axis_tlast_1     ( MAC_BaseR_1_AXI4S_INITR_TLAST ),
         .HIF_TARGET_1_i_hif_axis_tuser_1     ( MAC_BaseR_1_AXI4S_INITR_TUSER_0 ),
-        .SIF_TARGET_0_i_sif_axis_tdata_0     ( SIF_TARGET_0_i_sif_axis_tdata_0 ),
-        .SIF_TARGET_0_i_sif_axis_tkeep_0     ( SIF_TARGET_0_i_sif_axis_tkeep_0 ),
-        .SIF_TARGET_0_i_sif_axis_tuser_0     ( SIF_TARGET_0_i_sif_axis_tuser_0 ),
+        .SIF_TARGET_1_i_sif_axis_tvalid_1    ( SIF_TARGET_1_i_sif_axis_tvalid_1 ),
         .SIF_TARGET_1_i_sif_axis_tdata_1     ( SIF_TARGET_1_i_sif_axis_tdata_1 ),
-        .SIF_TARGET_1_i_sif_axis_tkeep_1     ( SIF_TARGET_1_i_sif_axis_tkeep_1 ),
+        .SIF_TARGET_1_i_sif_axis_tlast_1     ( SIF_TARGET_1_i_sif_axis_tlast_1 ),
         .SIF_TARGET_1_i_sif_axis_tuser_1     ( SIF_TARGET_1_i_sif_axis_tuser_1 ),
+        .SIF_TARGET_1_i_sif_axis_tkeep_1     ( SIF_TARGET_1_i_sif_axis_tkeep_1 ),
+        .APB_INITIATOR_i_apb_prdata          ( HoloLink_SD_0_APB_INITIATOR_PRDATA ),
+        .APB_INITIATOR_i_apb_pready          ( HoloLink_SD_0_APB_INITIATOR_PREADY ),
+        .APB_INITIATOR_i_apb_pserr           ( HoloLink_SD_0_APB_INITIATOR_PSLVERR ),
+        .SIF_TARGET_2_i_sif_axis_tvalid_2    ( SIF_TARGET_2_i_sif_axis_tvalid_2 ),
+        .SIF_TARGET_2_i_sif_axis_tdata_2     ( SIF_TARGET_2_i_sif_axis_tdata_2 ),
+        .SIF_TARGET_2_i_sif_axis_tkeep_2     ( SIF_TARGET_2_i_sif_axis_tkeep_2 ),
+        .SIF_TARGET_2_i_sif_axis_tlast_2     ( SIF_TARGET_2_i_sif_axis_tlast_2 ),
+        .SIF_TARGET_2_i_sif_axis_tuser_2     ( SIF_TARGET_2_i_sif_axis_tuser_2 ),
+        .SIF_TARGET_3_i_sif_axis_tvalid_3    ( SIF_TARGET_3_i_sif_axis_tvalid_3 ),
+        .SIF_TARGET_3_i_sif_axis_tdata_3     ( SIF_TARGET_3_i_sif_axis_tdata_3 ),
+        .SIF_TARGET_3_i_sif_axis_tkeep_3     ( SIF_TARGET_3_i_sif_axis_tkeep_3 ),
+        .SIF_TARGET_3_i_sif_axis_tlast_3     ( SIF_TARGET_3_i_sif_axis_tlast_3 ),
+        .SIF_TARGET_3_i_sif_axis_tuser_3     ( SIF_TARGET_3_i_sif_axis_tuser_3 ),
         // Outputs
-        .APB_INITIATOR_o_apb_penable         ( HoloLink_SD_0_APB_INITIATOR_PENABLE ),
-        .APB_INITIATOR_o_apb_psel            ( HoloLink_SD_0_APB_INITIATOR_PSELx ),
-        .APB_INITIATOR_o_apb_pwrite          ( HoloLink_SD_0_APB_INITIATOR_PWRITE ),
         .DO                                  ( DO_net_0 ),
-        .HIF_INITIATOR_0_o_hif_axis_tlast_0  ( HoloLink_SD_0_HIF_INITIATOR_0_TLAST ),
-        .HIF_INITIATOR_0_o_hif_axis_tvalid_0 ( HoloLink_SD_0_HIF_INITIATOR_0_TVALID ),
-        .HIF_INITIATOR_1_o_hif_axis_tlast_1  ( HoloLink_SD_0_HIF_INITIATOR_1_TLAST ),
-        .HIF_INITIATOR_1_o_hif_axis_tvalid_1 ( HoloLink_SD_0_HIF_INITIATOR_1_TVALID ),
-        .HIF_TARGET_0_o_hif_axis_tready_0    ( MAC_BaseR_0_AXI4S_INITR_TREADY ),
-        .HIF_TARGET_1_o_hif_axis_tready_1    ( MAC_BaseR_1_AXI4S_INITR_TREADY ),
-        .SIF_TARGET_0_o_sif_axis_tready_0    ( SIF_TARGET_0_TREADY ),
-        .SIF_TARGET_1_o_sif_axis_tready_1    ( SIF_TARGET_1_TREADY ),
         .o_init_done                         ( CAM2_TRNG_RSTN_net_0 ),
         .o_pps                               ( HoloLink_SD_0_o_pps ),
         .o_ptp_rst                           (  ),
-        .APB_INITIATOR_o_apb_paddr           ( HoloLink_SD_0_APB_INITIATOR_PADDR ),
-        .APB_INITIATOR_o_apb_pwdata          ( HoloLink_SD_0_APB_INITIATOR_PWDATA ),
+        .HIF_INITIATOR_0_o_hif_axis_tvalid_0 ( HoloLink_SD_0_HIF_INITIATOR_0_TVALID ),
         .HIF_INITIATOR_0_o_hif_axis_tdata_0  ( HoloLink_SD_0_HIF_INITIATOR_0_TDATA ),
         .HIF_INITIATOR_0_o_hif_axis_tkeep_0  ( HoloLink_SD_0_HIF_INITIATOR_0_TKEEP ),
+        .HIF_INITIATOR_0_o_hif_axis_tlast_0  ( HoloLink_SD_0_HIF_INITIATOR_0_TLAST ),
         .HIF_INITIATOR_0_o_hif_axis_tuser_0  ( HoloLink_SD_0_HIF_INITIATOR_0_TUSER ),
+        .HIF_TARGET_0_o_hif_axis_tready_0    ( MAC_BaseR_0_AXI4S_INITR_TREADY ),
+        .SIF_TARGET_0_o_sif_axis_tready_0    ( SIF_TARGET_0_TREADY ),
+        .HIF_INITIATOR_1_o_hif_axis_tvalid_1 ( HoloLink_SD_0_HIF_INITIATOR_1_TVALID ),
         .HIF_INITIATOR_1_o_hif_axis_tdata_1  ( HoloLink_SD_0_HIF_INITIATOR_1_TDATA ),
         .HIF_INITIATOR_1_o_hif_axis_tkeep_1  ( HoloLink_SD_0_HIF_INITIATOR_1_TKEEP ),
+        .HIF_INITIATOR_1_o_hif_axis_tlast_1  ( HoloLink_SD_0_HIF_INITIATOR_1_TLAST ),
         .HIF_INITIATOR_1_o_hif_axis_tuser_1  ( HoloLink_SD_0_HIF_INITIATOR_1_TUSER ),
+        .HIF_TARGET_1_o_hif_axis_tready_1    ( MAC_BaseR_1_AXI4S_INITR_TREADY ),
+        .SIF_TARGET_1_o_sif_axis_tready_1    ( SIF_TARGET_1_TREADY ),
+        .APB_INITIATOR_o_apb_paddr           ( HoloLink_SD_0_APB_INITIATOR_PADDR ),
+        .APB_INITIATOR_o_apb_penable         ( HoloLink_SD_0_APB_INITIATOR_PENABLE ),
+        .APB_INITIATOR_o_apb_pwrite          ( HoloLink_SD_0_APB_INITIATOR_PWRITE ),
+        .APB_INITIATOR_o_apb_pwdata          ( HoloLink_SD_0_APB_INITIATOR_PWDATA ),
+        .APB_INITIATOR_o_apb_psel            ( HoloLink_SD_0_APB_INITIATOR_PSELx ),
+        .SIF_TARGET_2_o_sif_axis_tready_2    ( SIF_TARGET_2_TREADY ),
+        .SIF_TARGET_3_o_sif_axis_tready_3    ( SIF_TARGET_3_TREADY ),
         // Inouts
         .CAM1_SCL                            ( CAM1_SCL ),
         .CAM1_SDA                            ( CAM1_SDA ),
@@ -467,7 +568,11 @@ HoloLink_SD HoloLink_SD_0(
         .EEPROM_SCL                          ( EEPROM_SCL ),
         .EEPROM_SDA                          ( EEPROM_SDA ),
         .SS                                  ( SS ),
-        .GPIO                                ( GPIO ) 
+        .GPIO                                ( GPIO ),
+        .CAM3_SCL                            ( CAM3_SCL ),
+        .CAM3_SDA                            ( CAM3_SDA ),
+        .CAM4_SDA                            ( CAM4_SDA ),
+        .CAM4_SCL                            ( CAM4_SCL ) 
         );
 
 //--------MAC_BaseR
